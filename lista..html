@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    /* Reset */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #74ebd5, #9face6);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40px;
+        color: #333;
+    }
+
+    .container {
+        background: #fff;
+        width: 100%;
+        max-width: 500px;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+        animation: fadeIn 0.6s ease;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.8rem;
+        color: #4a4e69;
+    }
+
+    input[type="text"] {
+        width: 70%;
+        padding: 10px;
+        border: 2px solid #9face6;
+        border-radius: 10px;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+        border-color: #74ebd5;
+        box-shadow: 0px 0px 8px rgba(116, 235, 213, 0.5);
+    }
+
+    button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 10px;
+        margin-left: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: transform 0.2s, background 0.3s;
+    }
+
+    #agregarBtn {
+        background: #74ebd5;
+        color: #fff;
+    }
+
+    #agregarBtn:hover {
+        background: #57c7b7;
+        transform: scale(1.05);
+    }
+
+    .ver-btn {
+        background: #9face6;
+        color: #fff;
+        margin-top: 15px;
+        width: 100%;
+    }
+
+    .ver-btn:hover {
+        background: #7f8edb;
+        transform: scale(1.03);
+    }
+
+    ul {
+        list-style: none;
+        margin-top: 20px;
+    }
+
+    ul li {
+        background: #f8f9fa;
+        margin-bottom: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1rem;
+        box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease;
+    }
+
+    ul li:hover {
+        transform: translateX(5px);
+        background: #e9ecef;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<body>
+
+   <body>
+    <div class="container">
+        <h1>Lista de Tareas</h1>
+        <div>
+            <input type="text" id="tareaInput" placeholder="Ingresa una tarea">
+            <button id="agregarBtn" onclick="agregarTarea()">Agregar</button>
+        </div>
+
+        <button class="ver-btn" onclick="VerListaDeTarea()">Ver lista de tarea</button>
+        <ul id="taskList"> <button>eliminar</button> <button>completada</button></ul>
+        
+    </div>
+</body>
+  
+   
+    <script>
+        
+        // Referencias
+        const Nuevatarea = document.getElementById('tareaInput');
+        let listaDeTareas = JSON.parse(localStorage.getItem('listaDeTareas')) || [];
+        let listaTemporal = []; // Lista temporal para la vista actual
+        console.log(listaDeTareas);
+        // Función para agregar una tarea
+        function agregarTarea() {
+            const tareaTexto = Nuevatarea.value.trim();
+            if (!tareaTexto) {
+                alert('Por favor, ingresa una tarea válida.');
+                return;
+            }
+           // Crear objeto tarea
+            const tarea = { texto: tareaTexto, completada: false };
+            listaDeTareas.push(tarea);
+            localStorage.setItem('listaDeTareas', JSON.stringify(listaDeTareas));
+            console.log(listaDeTareas);
+            listaTemporal.push(tarea); // agregamos también a la lista temporal
+            Nuevatarea.value = '';
+            VerListaDeTarea();
+        }
+
+        function VerListaDeTarea(){
+            const ul = document.getElementById('taskList');;
+            ul.innerHTML = ''; // Limpiamos la lista antes de dibujarla
+         console.log("lista temporal" +listaTemporal);
+         
+            
+         listaTemporal.forEach((tarea, index) => {
+         const li = document.createElement('li');
+          li.textContent = tarea.texto;
+
+            if (tarea.completada) {
+             li.style.textDecoration = "line-through";
+             li.style.color = "gray";
+            }
+
+            
+        // Botón completar
+        const completarBtn = document.createElement('button');
+        completarBtn.textContent = "Completada";
+        completarBtn.classList.add('completar');
+        completarBtn.onclick = () => {
+        // Actualizamos el estado en el storage
+            listaDeTareas.find(t => t.texto === tarea.texto).completada = true;
+            localStorage.setItem('listaDeTareas', JSON.stringify(listaDeTareas));
+            tarea.completada = true; // también en la lista temporal
+            VerListaDeTarea()
+        }
+            // Botón eliminar temporal
+        const eliminarBtn = document.createElement('button');
+        eliminarBtn.textContent = "Eliminar";
+        eliminarBtn.classList.add('eliminar');
+       
+        eliminarBtn.onclick = () => {
+           // Eliminar de la lista principal (storage)
+         listaDeTareas.splice(index, 1);
+         localStorage.setItem('listaDeTareas', JSON.stringify(listaDeTareas));
+          // También eliminar de la lista temporal que se está mostrando
+         listaTemporal.splice(index, 1);
+         console.log("lista del localStorage" +listaDeTareas);
+          // Volver a dibujar la lista
+         VerListaDeTarea();
+        };
+
+        li.appendChild(completarBtn);
+        li.appendChild(eliminarBtn);
+        ul.appendChild(li);
+    });
+    }
+    listaTemporal = [...listaDeTareas];
+    VerListaDeTarea(); 
+
+
+
+            
+
+ 
+    </script>
+    
+</body>
+</html>
